@@ -38,11 +38,9 @@
             </div>
             <div class="settings-content">
                 <div class="profile-section">
-                    <div class="profile-avatar">
-                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
-                    </div>
+                    <div class="profile-avatar">1:1<br>Image</div>
                     <div class="profile-info">
-                        <h3>Your Name</h3>
+                        <h3>&lt;First Last Name&gt;</h3>
                         <p>Account Settings, Profile, Alexa...</p>
                     </div>
                     <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
@@ -67,7 +65,7 @@
                     </div>
                     <div class="menu-text">
                         <h4>Preferences</h4>
-                        <p>Music & Podcasts, TV & Video...</p>
+                        <p>Music & Podcasts, TV & Video, Food & Recipes...</p>
                     </div>
                     <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
                 </div>
@@ -100,7 +98,7 @@
                     </div>
                     <div class="menu-text">
                         <h4>Accessibility</h4>
-                        <p>Adaptive Listening Mode...</p>
+                        <p>Adaptive Listening Mode, Notify When Nearby...</p>
                     </div>
                     <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
                 </div>
@@ -111,7 +109,7 @@
                     </div>
                     <div class="menu-text">
                         <h4>App</h4>
-                        <p>Hands-free, Background Voice...</p>
+                        <p>Hands-free, Background Voice Mode, Follow Up Mode...</p>
                     </div>
                     <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
                 </div>
@@ -129,6 +127,15 @@
                             <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
                             <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
                         </svg>
+                        <div class="equalizer-btn">
+                            <svg class="equalizer-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <rect x="4" y="9" width="2" height="6" rx="1"/>
+                                <rect x="8" y="6" width="2" height="12" rx="1"/>
+                                <rect x="12" y="4" width="2" height="16" rx="1"/>
+                                <rect x="16" y="6" width="2" height="12" rx="1"/>
+                                <rect x="20" y="9" width="2" height="6" rx="1"/>
+                            </svg>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -138,9 +145,9 @@
         <div class="screen conversation-screen" id="conversationScreen">
             <div class="conversation-header">
                 <button class="close-btn" id="closeConversation" aria-label="Close">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 18L18 6M6 6l12 12"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5l7 7-7 7"/></svg>
                 </button>
-                <span class="header-title">Settings</span>
+                <span class="header-title">Chat about settings</span>
                 <button class="more-btn" aria-label="More options">
                     <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
                 </button>
@@ -154,27 +161,31 @@
                     </button>
                     <button class="suggestion-chip" data-query="How do I set up Voice Purchasing">
                         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
-                        Voice Purchasing
+                        How do I set up Voice Purchasing
                     </button>
                     <button class="suggestion-chip" data-query="What is Follow-Up Mode">
                         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
-                        Follow-Up Mode
+                        What is Follow-Up Mode
                     </button>
-                    <button class="suggestion-chip" data-query="Emergency Assist">
-                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
-                        Emergency Assist
+                    <button class="suggestion-chip" data-query="Recent Chats">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
+                        Recent Chats
                     </button>
                 </div>
             </div>
             
             <!-- Autosuggest Panel -->
-            <div class="autosuggest-panel" id="autosuggestPanel"></div>
+            <div class="autosuggest-panel" id="autosuggestPanel">
+                <div class="autosuggest-item" data-page="Alexa Emergency Assist"><span class="autosuggest-text">Alexa Emergency Assist</span></div>
+                <div class="autosuggest-item" data-page="Emergency Helpline Address"><span class="autosuggest-text">Emergency Helpline Address</span></div>
+                <div class="autosuggest-item" data-page="Emergency Button"><span class="autosuggest-text">Emergency Button</span><div class="autosuggest-toggle"></div></div>
+            </div>
             
             <!-- Input Area -->
-            <div class="input-area">
+            <div class="input-area keyboard-up-input">
                 <div class="input-container">
                     <input type="text" class="text-input" id="textInput" placeholder="Ask Alexa">
-                    <button class="send-btn" id="sendBtn" aria-label="Send">
+                    <button class="send-btn visible" id="sendBtn" aria-label="Send">
                         <svg viewBox="0 0 24 24"><path d="M4 12l1.41 1.41L11 7.83V20h2V7.83l5.58 5.59L20 12l-8-8-8 8z"/></svg>
                     </button>
                 </div>
@@ -183,11 +194,12 @@
 
         <!-- Screen 3: Page View -->
         <div class="screen page-screen" id="pageScreen">
+            <div class="page-background-tap" id="pageBackgroundTap"></div>
             <div class="page-header">
                 <button class="page-back-btn" id="pageBack" aria-label="Go back">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5l7 7-7 7"/></svg>
                 </button>
-                <span class="page-title" id="pageTitle">Emergency Assist Settings</span>
+                <span class="page-title page-title-small" id="pageTitle">Emergency Assist Settings</span>
             </div>
             <div class="page-content" id="pageContent">
                 <div class="page-icon">
@@ -197,7 +209,7 @@
                 <p class="page-description" id="pageDescription">Get help in an emergency by asking Alexa to call for help or contact your emergency contacts.</p>
                 <div class="page-section">
                     <h4>How it works</h4>
-                    <p>Say "Alexa, call for help" to reach emergency services or your designated emergency contacts.</p>
+                    <p>Say "Alexa, call for help" to reach emergency services or your designated emergency contacts. Alexa can also detect certain sounds like smoke alarms and alert you.</p>
                 </div>
                 <div class="page-section">
                     <h4>Settings</h4>
@@ -212,28 +224,43 @@
                 </div>
             </div>
             
-            <!-- Alexa Input Bar -->
+            <!-- Autosuggest Panel -->
+            <div class="autosuggest-panel" id="pageAutosuggestPanel"></div>
+            
+            <!-- Alexa Input Bar for Page -->
             <div class="alexa-input-bar" id="pageAlexaInputBar">
                 <div class="input-container">
                     <div class="alexa-logo">
                         <img src="assets/Alexa+ Mark.png" alt="Alexa">
                     </div>
-                    <input type="text" class="text-input" id="pageTextInput" placeholder="Ask Alexa" readonly>
+                    <input type="text" class="text-input" id="pageTextInput" placeholder="Ask Alexa">
                     <div class="voice-icons">
-                        <svg class="mic-icon" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
-                            <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+                        <svg class="paperclip-icon" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5c0-1.38 1.12-2.5 2.5-2.5s2.5 1.12 2.5 2.5v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z"/>
                         </svg>
+                        <div class="equalizer-btn">
+                            <svg class="equalizer-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <rect x="4" y="9" width="2" height="6" rx="1"/>
+                                <rect x="8" y="6" width="2" height="12" rx="1"/>
+                                <rect x="12" y="4" width="2" height="16" rx="1"/>
+                                <rect x="16" y="6" width="2" height="12" rx="1"/>
+                                <rect x="20" y="9" width="2" height="6" rx="1"/>
+                            </svg>
+                        </div>
                     </div>
+                    <button class="send-btn" id="pageSendBtn" aria-label="Send">
+                        <svg viewBox="0 0 24 24"><path d="M4 12l1.41 1.41L11 7.83V20h2V7.83l5.58 5.59L20 12l-8-8-8 8z"/></svg>
+                    </button>
                 </div>
             </div>
         </div>
 
         <!-- Screen 4: Chat Response -->
         <div class="screen chat-screen" id="chatScreen">
+            <div class="chat-background-tap" id="chatBackgroundTap"></div>
             <div class="conversation-header">
                 <button class="close-btn" id="closeChatScreen" aria-label="Close">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 18L18 6M6 6l12 12"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5l7 7-7 7"/></svg>
                 </button>
                 <span class="header-title">Settings</span>
                 <button class="more-btn" aria-label="More options">
@@ -252,21 +279,31 @@
             <!-- Autosuggest Panel -->
             <div class="autosuggest-panel" id="chatAutosuggestPanel"></div>
             
-            <!-- Alexa Input Bar -->
-            <div class="alexa-input-bar chat-input-bar" id="chatAlexaInputBar">
-                <div class="input-container">
-                    <div class="alexa-logo">
-                        <img src="assets/Alexa+ Mark.png" alt="Alexa">
-                    </div>
-                    <input type="text" class="text-input" id="chatTextInput" placeholder="Ask Alexa">
-                    <button class="send-btn" id="chatSendBtn" aria-label="Send">
-                        <svg viewBox="0 0 24 24"><path d="M4 12l1.41 1.41L11 7.83V20h2V7.83l5.58 5.59L20 12l-8-8-8 8z"/></svg>
-                    </button>
-                    <div class="voice-icons">
-                        <svg class="mic-icon" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
-                            <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
-                        </svg>
+            <!-- Alexa Ingress Sticky for Chat -->
+            <div class="alexa-ingress-sticky" id="chatAlexaIngress">
+                <div class="input-area">
+                    <div class="input-container">
+                        <div class="alexa-logo">
+                            <img src="assets/Alexa+ Mark.png" alt="Alexa">
+                        </div>
+                        <input type="text" class="text-input" id="chatTextInput" placeholder="Ask Alexa">
+                        <div class="voice-icons">
+                            <svg class="paperclip-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5c0-1.38 1.12-2.5 2.5-2.5s2.5 1.12 2.5 2.5v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z"/>
+                            </svg>
+                            <div class="equalizer-btn">
+                                <svg class="equalizer-icon" viewBox="0 0 24 24" fill="currentColor">
+                                    <rect x="4" y="9" width="2" height="6" rx="1"/>
+                                    <rect x="8" y="6" width="2" height="12" rx="1"/>
+                                    <rect x="12" y="4" width="2" height="16" rx="1"/>
+                                    <rect x="16" y="6" width="2" height="12" rx="1"/>
+                                    <rect x="20" y="9" width="2" height="6" rx="1"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <button class="send-btn" id="chatSendBtn" aria-label="Send">
+                            <svg viewBox="0 0 24 24"><path d="M4 12l1.41 1.41L11 7.83V20h2V7.83l5.58 5.59L20 12l-8-8-8 8z"/></svg>
+                        </button>
                     </div>
                 </div>
             </div>

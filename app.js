@@ -17,19 +17,29 @@ const pageBack = document.getElementById('pageBack');
 const pageTitle = document.getElementById('pageTitle');
 const pageHeading = document.getElementById('pageHeading');
 const pageDescription = document.getElementById('pageDescription');
-const pageAlexaInputBar = document.getElementById('pageAlexaInputBar');
-const pageTextInput = document.getElementById('pageTextInput');
 
 const closeChatScreen = document.getElementById('closeChatScreen');
+const userQuery = document.getElementById('userQuery');
+const assistantResponse = document.getElementById('assistantResponse');
 const chatTextInput = document.getElementById('chatTextInput');
 const chatSendBtn = document.getElementById('chatSendBtn');
 const chatAutosuggestPanel = document.getElementById('chatAutosuggestPanel');
-const chatAlexaInputBar = document.getElementById('chatAlexaInputBar');
+
+// Page screen elements
+const pageTextInput = document.getElementById('pageTextInput');
+const pageSendBtn = document.getElementById('pageSendBtn');
+const pageAutosuggestPanel = document.getElementById('pageAutosuggestPanel');
+const pageBackgroundTap = document.getElementById('pageBackgroundTap');
+const pageAlexaInputBar = document.getElementById('pageAlexaInputBar');
+
+// Chat screen elements
+const chatBackgroundTap = document.getElementById('chatBackgroundTap');
+const chatAlexaIngress = document.getElementById('chatAlexaIngress');
 
 // Page content data
 const pageData = {
     'Alexa Emergency Assist': {
-        title: 'Emergency Assist',
+        title: 'Emergency Assist Settings',
         heading: 'Alexa Emergency Assist',
         description: 'Get help in an emergency by asking Alexa to call for help or contact your emergency contacts.',
         content: `
@@ -57,7 +67,7 @@ const pageData = {
             </div>
             <div class="page-section">
                 <h4>Important</h4>
-                <p>Make sure your address is accurate so emergency responders can find you quickly.</p>
+                <p>Make sure your address is accurate so emergency responders can find you quickly. Update this information whenever you move.</p>
             </div>
         `
     },
@@ -82,7 +92,7 @@ const pageData = {
     'What is Sidewalk': {
         title: 'Amazon Sidewalk',
         heading: 'What is Amazon Sidewalk?',
-        description: 'Amazon Sidewalk is a shared network that helps devices work better at home and beyond.',
+        description: 'Amazon Sidewalk is a shared network that helps devices work better at home and beyond the front door.',
         content: `
             <div class="page-section">
                 <h4>How it works</h4>
@@ -136,28 +146,6 @@ const pageData = {
                 </div>
             </div>
         `
-    },
-    'Emergency Assist': {
-        title: 'Emergency Assist',
-        heading: 'Alexa Emergency Assist',
-        description: 'Get help in an emergency by asking Alexa to call for help or contact your emergency contacts.',
-        content: `
-            <div class="page-section">
-                <h4>How it works</h4>
-                <p>Say "Alexa, call for help" to reach emergency services or your designated emergency contacts.</p>
-            </div>
-            <div class="page-section">
-                <h4>Settings</h4>
-                <div class="page-toggle-row">
-                    <span>Enable Emergency Assist</span>
-                    <div class="toggle-switch active"></div>
-                </div>
-                <div class="page-toggle-row">
-                    <span>Sound Detection</span>
-                    <div class="toggle-switch"></div>
-                </div>
-            </div>
-        `
     }
 };
 
@@ -176,7 +164,10 @@ const autosuggestData = {
 
 // Current state
 let currentQuery = '';
-let activeScreen = 'settings';
+let fromChatScreen = false;
+
+// Flag to track if autosuggest should be hidden until next input
+let autosuggestHidden = false;
 
 // Haptic feedback (if available)
 function triggerHaptic(style = 'light') {
@@ -191,48 +182,56 @@ function triggerHaptic(style = 'light') {
 }
 
 // Navigation functions
-function showScreen(screenName) {
+function showScreen(screen) {
     triggerHaptic('light');
-    
-    // Remove active from all screens
     [settingsScreen, conversationScreen, pageScreen, chatScreen].forEach(s => {
+        s.classList.add('hidden');
         s.classList.remove('active');
     });
-    
-    // Show the target screen
-    switch(screenName) {
-        case 'settings':
-            settingsScreen.classList.add('active');
-            alexaInputBar.classList.remove('hidden');
-            break;
-        case 'conversation':
-            conversationScreen.classList.add('active');
-            alexaInputBar.classList.add('hidden');
-            setTimeout(() => textInput.focus(), 350);
-            break;
-        case 'page':
-            pageScreen.classList.add('active');
-            pageAlexaInputBar.classList.remove('hidden');
-            break;
-        case 'chat':
-            chatScreen.classList.add('active');
-            chatAlexaInputBar.classList.remove('hidden');
-            break;
-    }
-    
-    activeScreen = screenName;
+    screen.classList.remove('hidden');
+    screen.classList.add('active');
 }
 
 function openConversation() {
-    showScreen('conversation');
+    // Keep settings visible underneath
+    settingsScreen.classList.remove('hidden');
+    
+    // Hide alexa input bar when keyboard is open
+    alexaInputBar.classList.add('hidden-for-keyboard');
+    
+    // Slide down conversation screen (from top)
+    conversationScreen.classList.remove('hidden');
+    conversationScreen.classList.remove('closing');
+    // Force reflow
+    conversationScreen.offsetHeight;
+    conversationScreen.classList.add('active');
+    
+    setTimeout(() => {
+        textInput.focus();
+    }, 300);
 }
 
 function closeConversationScreen() {
-    showScreen('settings');
+    conversationScreen.classList.add('closing');
+    conversationScreen.classList.remove('active');
+    
+    // Show alexa input bar again when keyboard is closed
+    alexaInputBar.classList.remove('hidden-for-keyboard');
+    
+    // Settings screen should always be visible underneath
+    settingsScreen.classList.remove('hidden');
+    
+    setTimeout(() => {
+        conversationScreen.classList.add('hidden');
+        conversationScreen.classList.remove('closing');
+    }, 300);
+    
     textInput.value = '';
     autosuggestPanel.classList.remove('visible');
-    sendBtn.classList.remove('active', 'visible');
-    textInput.closest('.input-container').classList.remove('has-text');
+    sendBtn.classList.remove('active');
+    
+    // Hide autosuggest until next keyboard input
+    autosuggestHidden = true;
 }
 
 function openPage(pageName) {
@@ -255,7 +254,7 @@ function openPage(pageName) {
             ${data.content}
         `;
         
-        showScreen('page');
+        showScreen(pageScreen);
         
         // Re-attach toggle listeners
         attachToggleListeners();
@@ -265,22 +264,33 @@ function openPage(pageName) {
 function openChatWithQuery(query) {
     currentQuery = query;
     
+    // Hide Alexa input bar when in chat view
+    alexaInputBar.classList.add('hidden-for-keyboard');
+    
+    // Update chat screen header title based on query
+    const chatHeaderTitle = chatScreen.querySelector('.header-title');
+    const pageName = findMatchingPage(query);
+    if (pageName && pageName.toLowerCase().includes('emergency')) {
+        chatHeaderTitle.textContent = 'Chat about Alexa Emerg...';
+    } else {
+        chatHeaderTitle.textContent = 'Settings';
+    }
+    
     // Clear previous chat content and add new messages
     const chatContent = document.getElementById('chatContent');
     chatContent.innerHTML = `
-        <div class="user-message"><div class="user-bubble">${query}</div></div>
+        <div class="user-message"><div class="user-bubble" id="userQuery">${query}</div></div>
         <div class="assistant-message"><div class="assistant-bubble" id="assistantResponse"></div></div>
     `;
     
     const assistantResponse = chatContent.querySelector('#assistantResponse');
     
-    // Generate response based on query
-    const pageName = findMatchingPage(query);
+    // Generate response based on query (pageName already defined above)
     if (pageName && pageData[pageName]) {
         const data = pageData[pageName];
         assistantResponse.innerHTML = `
             <p>I can help you with that!</p>
-            <div class="feature-card" data-page="${pageName}">
+            <div class="feature-card">
                 <div class="feature-card-header">
                     <div class="feature-card-icon">
                         <svg viewBox="0 0 24 24" fill="currentColor">
@@ -293,32 +303,6 @@ function openChatWithQuery(query) {
                 <button class="enable-btn" data-page="${pageName}">Enable ${data.title}</button>
             </div>
         `;
-        
-        // Add click handler for enable button
-        const enableBtn = assistantResponse.querySelector('.enable-btn');
-        if (enableBtn) {
-            enableBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                triggerHaptic('medium');
-                if (enableBtn.classList.contains('enabled')) {
-                    enableBtn.classList.remove('enabled');
-                    enableBtn.textContent = `Enable ${pageData[enableBtn.dataset.page].title}`;
-                } else {
-                    enableBtn.classList.add('enabled');
-                    enableBtn.textContent = 'Enabled ✓';
-                }
-            });
-        }
-        
-        // Add click handler for feature card (navigate to page)
-        const featureCard = assistantResponse.querySelector('.feature-card');
-        if (featureCard) {
-            featureCard.addEventListener('click', (e) => {
-                if (!e.target.classList.contains('enable-btn')) {
-                    openPage(pageName);
-                }
-            });
-        }
     } else {
         assistantResponse.innerHTML = `
             <p>I found some information about "${query}".</p>
@@ -326,7 +310,38 @@ function openChatWithQuery(query) {
         `;
     }
     
-    showScreen('chat');
+    fromChatScreen = true;
+    chatScreen.classList.remove('closing');
+    showScreen(chatScreen);
+    chatScreen.classList.add('active');
+    
+    // Add click handler for enable button
+    const enableBtn = assistantResponse.querySelector('.enable-btn');
+    if (enableBtn) {
+        enableBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            triggerHaptic('medium');
+            if (enableBtn.classList.contains('enabled')) {
+                enableBtn.classList.remove('enabled');
+                enableBtn.textContent = `Enable ${pageData[enableBtn.dataset.page].title}`;
+            } else {
+                enableBtn.classList.add('enabled');
+                enableBtn.textContent = 'Enabled ✓';
+            }
+        });
+    }
+    
+    // Add click handler for feature card (navigate to page)
+    const featureCard = assistantResponse.querySelector('.feature-card');
+    if (featureCard) {
+        featureCard.addEventListener('click', (e) => {
+            // Don't navigate if clicking the enable button
+            if (!e.target.classList.contains('enable-btn')) {
+                openPage(pageName);
+            }
+        });
+        featureCard.style.cursor = 'pointer';
+    }
 }
 
 function findMatchingPage(query) {
@@ -345,24 +360,35 @@ function findMatchingPage(query) {
     return null;
 }
 
-function updateAutosuggest(query, panel) {
+function updateAutosuggest(query) {
     const lowerQuery = query.toLowerCase().trim();
     
+    // Reset autosuggestHidden flag when user types
+    autosuggestHidden = false;
+    
     if (lowerQuery.length < 2) {
-        panel.classList.remove('visible');
+        autosuggestPanel.classList.remove('visible');
         return;
     }
     
-    // Find matching suggestions
+    // Find matching suggestions - filter by checking if query matches the page name
     let suggestions = [];
     for (const [key, pages] of Object.entries(autosuggestData)) {
         if (key.startsWith(lowerQuery) || lowerQuery.startsWith(key)) {
-            suggestions = [...new Set([...suggestions, ...pages])];
+            // Filter pages to only include those that match the query
+            const matchingPages = pages.filter(page => {
+                const pageLower = page.toLowerCase();
+                // Check if the query matches the beginning of the page name
+                // or if the page name contains all words from the query
+                const queryWords = lowerQuery.split(' ').filter(w => w.length > 0);
+                return queryWords.every(word => pageLower.includes(word));
+            });
+            suggestions = [...new Set([...suggestions, ...matchingPages])];
         }
     }
     
     if (suggestions.length > 0) {
-        panel.innerHTML = suggestions.map((s, i) => `
+        autosuggestPanel.innerHTML = suggestions.map((s, i) => `
             <div class="autosuggest-item" data-page="${s}">
                 <span class="autosuggest-text">${s}</span>
                 ${i === suggestions.length - 1 ? '<div class="autosuggest-toggle"></div>' : ''}
@@ -370,17 +396,388 @@ function updateAutosuggest(query, panel) {
         `).join('');
         
         // Add click handlers
-        panel.querySelectorAll('.autosuggest-item').forEach(item => {
+        autosuggestPanel.querySelectorAll('.autosuggest-item').forEach(item => {
             item.addEventListener('click', () => {
                 triggerHaptic('light');
+                // Reset input field
+                textInput.value = '';
+                sendBtn.classList.remove('active');
+                autosuggestPanel.classList.remove('visible');
                 openPage(item.dataset.page);
-                panel.classList.remove('visible');
             });
         });
         
-        panel.classList.add('visible');
+        autosuggestPanel.classList.add('visible');
     } else {
-        panel.classList.remove('visible');
+        autosuggestPanel.classList.remove('visible');
+    }
+}
+
+function attachToggleListeners() {
+    document.querySelectorAll('.toggle-switch').forEach(toggle => {
+        toggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            triggerHaptic('medium');
+            toggle.classList.toggle('active');
+        });
+    });
+}
+
+// Event Listeners
+
+// Open conversation from Alexa input bar
+alexaInputBar.addEventListener('click', openConversation);
+
+// Close conversation - go back to settings (view 1)
+closeConversation.addEventListener('click', closeConversationScreen);
+
+// Text input handling
+textInput.addEventListener('input', (e) => {
+    const value = e.target.value;
+    const lowerValue = value.trim().toLowerCase();
+    
+    // Send button is always visible in keyboard-up view
+    // Activate (turn blue) when text starts with "emergency as" or matches "emergency assist"
+    if (lowerValue.startsWith('emergency as') || lowerValue === 'emergency assist') {
+        sendBtn.classList.add('active');
+    } else {
+        sendBtn.classList.remove('active');
+    }
+    
+    // Update autosuggest
+    updateAutosuggest(value);
+});
+
+// Send button - opens chat view
+sendBtn.addEventListener('click', () => {
+    const query = textInput.value.trim();
+    if (query) {
+        triggerHaptic('medium');
+        openChatWithQuery(query);
+        textInput.value = '';
+        sendBtn.classList.remove('active');
+        autosuggestPanel.classList.remove('visible');
+    }
+});
+
+// Handle Enter key
+textInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+        const query = textInput.value.trim();
+        if (query) {
+            triggerHaptic('medium');
+            openChatWithQuery(query);
+            textInput.value = '';
+            sendBtn.classList.remove('active');
+            autosuggestPanel.classList.remove('visible');
+        }
+    }
+});
+
+// Suggestion chips
+suggestionChips.addEventListener('click', (e) => {
+    const chip = e.target.closest('.suggestion-chip');
+    if (chip) {
+        triggerHaptic('light');
+        const query = chip.dataset.query;
+        openChatWithQuery(query);
+    }
+});
+
+// Page back button - always go back to settings (view 1) with down animation
+pageBack.addEventListener('click', () => {
+    fromChatScreen = false;
+    alexaInputBar.classList.remove('hidden-for-keyboard');
+    
+    // Reset input field
+    pageTextInput.value = '';
+    pageSendBtn.classList.remove('active');
+    pageSendBtn.classList.remove('visible');
+    pageAutosuggestPanel.classList.remove('visible');
+    const pageInputContainer = pageTextInput.closest('.input-container');
+    if (pageInputContainer) {
+        pageInputContainer.classList.remove('has-text');
+    }
+    
+    // Settings screen should always be visible underneath
+    settingsScreen.classList.remove('hidden');
+    
+    // Animate page screen down (closing)
+    pageScreen.classList.add('closing');
+    pageScreen.classList.remove('active');
+    
+    setTimeout(() => {
+        pageScreen.classList.add('hidden');
+        pageScreen.classList.remove('closing');
+    }, 300);
+});
+
+// ==========================================
+// Page Screen Input Functions
+// ==========================================
+
+// Page text input handling
+pageTextInput.addEventListener('input', (e) => {
+    const value = e.target.value;
+    const lowerValue = value.trim().toLowerCase();
+    const inputContainer = pageTextInput.closest('.input-container');
+    
+    if (value.trim().length > 0) {
+        pageSendBtn.classList.add('visible');
+        inputContainer.classList.add('has-text');
+        
+        // Activate (turn blue) when text starts with "emergency as" or matches "emergency assist"
+        if (lowerValue.startsWith('emergency as') || lowerValue === 'emergency assist') {
+            pageSendBtn.classList.add('active');
+        } else {
+            pageSendBtn.classList.remove('active');
+        }
+    } else {
+        pageSendBtn.classList.remove('visible');
+        pageSendBtn.classList.remove('active');
+        inputContainer.classList.remove('has-text');
+    }
+    
+    // Update autosuggest for page screen
+    updatePageAutosuggest(value);
+});
+
+// Page send button
+pageSendBtn.addEventListener('click', () => {
+    const query = pageTextInput.value.trim();
+    if (query) {
+        triggerHaptic('medium');
+        openChatWithQuery(query);
+        pageTextInput.value = '';
+        pageSendBtn.classList.remove('active');
+        pageSendBtn.classList.remove('visible');
+        pageAutosuggestPanel.classList.remove('visible');
+        const inputContainer = pageTextInput.closest('.input-container');
+        if (inputContainer) {
+            inputContainer.classList.remove('has-text');
+        }
+    }
+});
+
+// Handle Enter key in page screen
+pageTextInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+        const query = pageTextInput.value.trim();
+        if (query) {
+            triggerHaptic('medium');
+            openChatWithQuery(query);
+            pageTextInput.value = '';
+            pageSendBtn.classList.remove('active');
+            pageSendBtn.classList.remove('visible');
+            pageAutosuggestPanel.classList.remove('visible');
+            const inputContainer = pageTextInput.closest('.input-container');
+            if (inputContainer) {
+                inputContainer.classList.remove('has-text');
+            }
+        }
+    }
+});
+
+function updatePageAutosuggest(query) {
+    const lowerQuery = query.toLowerCase().trim();
+    
+    if (lowerQuery.length < 2) {
+        pageAutosuggestPanel.classList.remove('visible');
+        return;
+    }
+    
+    // Find matching suggestions - filter by checking if query matches the page name
+    let suggestions = [];
+    for (const [key, pages] of Object.entries(autosuggestData)) {
+        if (key.startsWith(lowerQuery) || lowerQuery.startsWith(key)) {
+            // Filter pages to only include those that match the query
+            const matchingPages = pages.filter(page => {
+                const pageLower = page.toLowerCase();
+                // Check if the page name contains all words from the query
+                const queryWords = lowerQuery.split(' ').filter(w => w.length > 0);
+                return queryWords.every(word => pageLower.includes(word));
+            });
+            suggestions = [...new Set([...suggestions, ...matchingPages])];
+        }
+    }
+    
+    if (suggestions.length > 0) {
+        pageAutosuggestPanel.innerHTML = suggestions.map((s, i) => `
+            <div class="autosuggest-item" data-page="${s}">
+                <span class="autosuggest-text">${s}</span>
+                ${i === suggestions.length - 1 ? '<div class="autosuggest-toggle"></div>' : ''}
+            </div>
+        `).join('');
+        
+        // Add click handlers
+        pageAutosuggestPanel.querySelectorAll('.autosuggest-item').forEach(item => {
+            item.addEventListener('click', () => {
+                triggerHaptic('light');
+                // Reset input field
+                pageTextInput.value = '';
+                pageSendBtn.classList.remove('active');
+                pageSendBtn.classList.remove('visible');
+                pageAutosuggestPanel.classList.remove('visible');
+                const inputContainer = pageTextInput.closest('.input-container');
+                if (inputContainer) {
+                    inputContainer.classList.remove('has-text');
+                }
+                openPage(item.dataset.page);
+            });
+        });
+        
+        pageAutosuggestPanel.classList.add('visible');
+    } else {
+        pageAutosuggestPanel.classList.remove('visible');
+    }
+}
+
+// ==========================================
+// Chat Screen Input Functions
+// ==========================================
+
+// Chat screen back button - go back to settings (view 1) with down animation
+closeChatScreen.addEventListener('click', () => {
+    fromChatScreen = false;
+    alexaInputBar.classList.remove('hidden-for-keyboard');
+    
+    // Reset input field
+    chatTextInput.value = '';
+    chatSendBtn.classList.remove('active');
+    chatSendBtn.classList.remove('visible');
+    chatAutosuggestPanel.classList.remove('visible');
+    const chatInputContainer = chatTextInput.closest('.input-container');
+    if (chatInputContainer) {
+        chatInputContainer.classList.remove('has-text');
+    }
+    
+    // Settings screen should always be visible underneath
+    settingsScreen.classList.remove('hidden');
+    
+    // Animate chat screen down (closing)
+    chatScreen.classList.add('closing');
+    chatScreen.classList.remove('active');
+    
+    setTimeout(() => {
+        chatScreen.classList.add('hidden');
+        chatScreen.classList.remove('closing');
+    }, 300);
+});
+
+// Chat text input handling
+chatTextInput.addEventListener('input', (e) => {
+    const value = e.target.value;
+    const lowerValue = value.trim().toLowerCase();
+    const inputContainer = chatTextInput.closest('.input-container');
+    
+    // Show/hide send button vs voice icons
+    if (value.trim().length > 0) {
+        chatSendBtn.classList.add('visible');
+        inputContainer.classList.add('has-text');
+        // Activate (turn blue) when text starts with "emergency as" or matches "emergency assist"
+        if (lowerValue.startsWith('emergency as') || lowerValue === 'emergency assist') {
+            chatSendBtn.classList.add('active');
+        } else {
+            chatSendBtn.classList.remove('active');
+        }
+    } else {
+        chatSendBtn.classList.remove('visible');
+        chatSendBtn.classList.remove('active');
+        inputContainer.classList.remove('has-text');
+    }
+    
+    // Update autosuggest for chat
+    updateChatAutosuggest(value);
+});
+
+// Chat send button - sends new query
+chatSendBtn.addEventListener('click', () => {
+    const query = chatTextInput.value.trim();
+    if (query) {
+        triggerHaptic('medium');
+        // Add new message to chat
+        addMessageToChat(query);
+        chatTextInput.value = '';
+        chatSendBtn.classList.remove('active');
+        chatSendBtn.classList.remove('visible');
+        chatAutosuggestPanel.classList.remove('visible');
+        const inputContainer = chatTextInput.closest('.input-container');
+        if (inputContainer) {
+            inputContainer.classList.remove('has-text');
+        }
+    }
+});
+
+// Handle Enter key in chat
+chatTextInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+        const query = chatTextInput.value.trim();
+        if (query) {
+            triggerHaptic('medium');
+            addMessageToChat(query);
+            chatTextInput.value = '';
+            chatSendBtn.classList.remove('active');
+            chatSendBtn.classList.remove('visible');
+            chatAutosuggestPanel.classList.remove('visible');
+            const inputContainer = chatTextInput.closest('.input-container');
+            if (inputContainer) {
+                inputContainer.classList.remove('has-text');
+            }
+        }
+    }
+});
+
+function updateChatAutosuggest(query) {
+    const lowerQuery = query.toLowerCase().trim();
+    
+    if (lowerQuery.length < 2) {
+        chatAutosuggestPanel.classList.remove('visible');
+        return;
+    }
+    
+    // Find matching suggestions - filter by checking if query matches the page name
+    let suggestions = [];
+    for (const [key, pages] of Object.entries(autosuggestData)) {
+        if (key.startsWith(lowerQuery) || lowerQuery.startsWith(key)) {
+            // Filter pages to only include those that match the query
+            const matchingPages = pages.filter(page => {
+                const pageLower = page.toLowerCase();
+                // Check if the page name contains all words from the query
+                const queryWords = lowerQuery.split(' ').filter(w => w.length > 0);
+                return queryWords.every(word => pageLower.includes(word));
+            });
+            suggestions = [...new Set([...suggestions, ...matchingPages])];
+        }
+    }
+    
+    if (suggestions.length > 0) {
+        chatAutosuggestPanel.innerHTML = suggestions.map((s, i) => `
+            <div class="autosuggest-item" data-page="${s}">
+                <span class="autosuggest-text">${s}</span>
+                ${i === suggestions.length - 1 ? '<div class="autosuggest-toggle"></div>' : ''}
+            </div>
+        `).join('');
+        
+        // Add click handlers
+        chatAutosuggestPanel.querySelectorAll('.autosuggest-item').forEach(item => {
+            item.addEventListener('click', () => {
+                triggerHaptic('light');
+                // Reset input field
+                chatTextInput.value = '';
+                chatSendBtn.classList.remove('active');
+                chatSendBtn.classList.remove('visible');
+                chatAutosuggestPanel.classList.remove('visible');
+                const inputContainer = chatTextInput.closest('.input-container');
+                if (inputContainer) {
+                    inputContainer.classList.remove('has-text');
+                }
+                openPage(item.dataset.page);
+            });
+        });
+        
+        chatAutosuggestPanel.classList.add('visible');
+    } else {
+        chatAutosuggestPanel.classList.remove('visible');
     }
 }
 
@@ -403,7 +800,7 @@ function addMessageToChat(query) {
         assistantMessageDiv.innerHTML = `
             <div class="assistant-bubble">
                 <p>I can help you with that!</p>
-                <div class="feature-card" data-page="${pageName}">
+                <div class="feature-card">
                     <div class="feature-card-header">
                         <div class="feature-card-icon">
                             <svg viewBox="0 0 24 24" fill="currentColor">
@@ -452,161 +849,18 @@ function addMessageToChat(query) {
                 openPage(pageName);
             }
         });
+        featureCard.style.cursor = 'pointer';
     }
     
     // Scroll to bottom
     chatContent.scrollTop = chatContent.scrollHeight;
 }
 
-function attachToggleListeners() {
-    document.querySelectorAll('.toggle-switch').forEach(toggle => {
-        toggle.addEventListener('click', (e) => {
-            e.stopPropagation();
-            triggerHaptic('medium');
-            toggle.classList.toggle('active');
-        });
-    });
-}
-
-// Event Listeners
-
-// Open conversation from Alexa input bar
-alexaInputBar.addEventListener('click', openConversation);
-if (pageAlexaInputBar) {
-    pageAlexaInputBar.addEventListener('click', openConversation);
-}
-
-// Close conversation
-closeConversation.addEventListener('click', closeConversationScreen);
-
-// Text input handling
-textInput.addEventListener('input', (e) => {
-    const value = e.target.value;
-    const inputContainer = textInput.closest('.input-container');
-    
-    if (value.trim().length > 0) {
-        sendBtn.classList.add('visible');
-        inputContainer.classList.add('has-text');
-        
-        if (value.trim().toLowerCase() === 'emergency assist') {
-            sendBtn.classList.add('active');
-        } else {
-            sendBtn.classList.remove('active');
-        }
-    } else {
-        sendBtn.classList.remove('visible', 'active');
-        inputContainer.classList.remove('has-text');
-    }
-    
-    updateAutosuggest(value, autosuggestPanel);
-});
-
-// Send button
-sendBtn.addEventListener('click', () => {
-    const query = textInput.value.trim();
-    if (query) {
+// Toggle switches
+document.addEventListener('click', (e) => {
+    if (e.target.classList.contains('toggle-switch')) {
         triggerHaptic('medium');
-        openChatWithQuery(query);
-        textInput.value = '';
-        sendBtn.classList.remove('active', 'visible');
-        textInput.closest('.input-container').classList.remove('has-text');
-        autosuggestPanel.classList.remove('visible');
-    }
-});
-
-// Handle Enter key
-textInput.addEventListener('keypress', (e) => {
-    if (e.key === 'Enter') {
-        const query = textInput.value.trim();
-        if (query) {
-            triggerHaptic('medium');
-            openChatWithQuery(query);
-            textInput.value = '';
-            sendBtn.classList.remove('active', 'visible');
-            textInput.closest('.input-container').classList.remove('has-text');
-            autosuggestPanel.classList.remove('visible');
-        }
-    }
-});
-
-// Suggestion chips
-suggestionChips.addEventListener('click', (e) => {
-    const chip = e.target.closest('.suggestion-chip');
-    if (chip) {
-        triggerHaptic('light');
-        const query = chip.dataset.query;
-        openChatWithQuery(query);
-    }
-});
-
-// Page back button
-pageBack.addEventListener('click', () => {
-    showScreen('settings');
-});
-
-// Chat screen back button
-closeChatScreen.addEventListener('click', () => {
-    showScreen('settings');
-    chatTextInput.value = '';
-    chatSendBtn.classList.remove('visible', 'active');
-    chatTextInput.closest('.input-container').classList.remove('has-text');
-    chatAutosuggestPanel.classList.remove('visible');
-});
-
-// Chat text input handling
-chatTextInput.addEventListener('input', (e) => {
-    const value = e.target.value;
-    const inputContainer = chatTextInput.closest('.input-container');
-    
-    if (value.trim().length > 0) {
-        chatSendBtn.classList.add('visible');
-        inputContainer.classList.add('has-text');
-        
-        if (value.trim().toLowerCase() === 'emergency assist') {
-            chatSendBtn.classList.add('active');
-        } else {
-            chatSendBtn.classList.remove('active');
-        }
-    } else {
-        chatSendBtn.classList.remove('visible', 'active');
-        inputContainer.classList.remove('has-text');
-    }
-    
-    updateAutosuggest(value, chatAutosuggestPanel);
-});
-
-// Chat send button
-chatSendBtn.addEventListener('click', () => {
-    const query = chatTextInput.value.trim();
-    if (query) {
-        triggerHaptic('medium');
-        addMessageToChat(query);
-        chatTextInput.value = '';
-        chatSendBtn.classList.remove('visible', 'active');
-        chatTextInput.closest('.input-container').classList.remove('has-text');
-        chatAutosuggestPanel.classList.remove('visible');
-    }
-});
-
-// Handle Enter key in chat
-chatTextInput.addEventListener('keypress', (e) => {
-    if (e.key === 'Enter') {
-        const query = chatTextInput.value.trim();
-        if (query) {
-            triggerHaptic('medium');
-            addMessageToChat(query);
-            chatTextInput.value = '';
-            chatSendBtn.classList.remove('visible', 'active');
-            chatTextInput.closest('.input-container').classList.remove('has-text');
-            chatAutosuggestPanel.classList.remove('visible');
-        }
-    }
-});
-
-// Chat Alexa input bar click (to focus input)
-chatAlexaInputBar.addEventListener('click', (e) => {
-    if (!e.target.closest('.send-btn')) {
-        chatTextInput.focus();
+        e.target.classList.toggle('active');
     }
 });
 
@@ -621,9 +875,11 @@ document.body.addEventListener('touchmove', (e) => {
 
 // Handle back gesture (for Android)
 window.addEventListener('popstate', (e) => {
-    if (activeScreen !== 'settings') {
+    const activeScreen = document.querySelector('.screen.active');
+    if (activeScreen && activeScreen !== settingsScreen) {
         e.preventDefault();
-        showScreen('settings');
+        showScreen(settingsScreen);
+        alexaInputBar.classList.remove('hidden-for-keyboard');
         history.pushState(null, '', '');
     }
 });
@@ -633,7 +889,7 @@ history.pushState(null, '', '');
 
 // Initialize
 attachToggleListeners();
-showScreen('settings');
+showScreen(settingsScreen);
 
 // Register service worker for PWA
 if ('serviceWorker' in navigator) {
